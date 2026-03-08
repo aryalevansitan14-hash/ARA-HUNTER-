@@ -1,0 +1,9 @@
+# ARA Hunter v2 — Dependencies
+pandas>=2.0.0
+numpy>=1.24.0
+pyyaml>=6.0
+yfinance>=0.2.40
+pyarrow>=14.0.0
+schedule>=1.2.0
+pytz>=2023.3
+anthropic>=0.30.0

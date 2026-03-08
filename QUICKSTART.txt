@@ -1,0 +1,150 @@
+# ============================================================
+#  ARA HUNTER — QUICK START CHEATSHEET
+#  Simpan file ini, ini semua yang kamu butuhkan
+# ============================================================
+
+
+# ─── 1. INSTALL (SEKALI) ─────────────────────────────────────
+
+pip install -r requirements.txt
+
+# Paket utama yang diinstall:
+# - yfinance       → data saham gratis dari Yahoo Finance
+# - pandas, numpy  → kalkulasi indikator
+# - pyyaml         → baca config.yaml
+# - pyarrow        → cache data (parquet)
+# - schedule, pytz → scheduler otomatis
+# - anthropic      → LLM calls (opsional, hanya jika use_llm_for != disabled)
+
+
+# ─── 2. KONFIGURASI (SEKALI) ─────────────────────────────────
+
+# Edit config.yaml, minimal ubah ini:
+#   initial_capital → modal simulasi kamu
+#   use_llm_for     → mulai dengan "disabled"
+#   schedule        → jam run harian (default 08:00)
+
+
+# ─── 3. TEST DULU (PENTING) ──────────────────────────────────
+
+python main.py --mode dry-run
+# Output: laporan screening tanpa eksekusi trade
+# Cek: apakah ada saham yang passed filter?
+# Cek: apakah data berhasil di-fetch?
+
+
+# ─── 4. JALANKAN ─────────────────────────────────────────────
+
+# Option A: Manual (jalankan sendiri setiap pagi)
+python main.py --mode run
+
+# Option B: Scheduler otomatis (jalan terus di background)
+python main.py --mode schedule
+# → akan auto-run jam 08:00 WIB setiap hari kerja
+# → pakai screen/tmux agar tidak mati kalau terminal ditutup:
+#   screen -S ara_hunter
+#   python main.py --mode schedule
+#   Ctrl+A, D  (detach)
+
+# Option C: Clawhub cron
+# Trigger: 0 8 * * 1-5  (jam 08:00 WIB, Senin-Jumat)
+# Command: python /path/to/ara_hunter/main.py --mode run
+
+
+# ─── 5. CEK HASIL ────────────────────────────────────────────
+
+# Summary portfolio
+python main.py --mode report
+
+# Dashboard lengkap dengan analytics
+python main.py --mode dashboard
+
+# PnL per bulan
+python main.py --mode monthly
+
+# Stats per saham
+python main.py --mode ticker
+python main.py --mode ticker --ticker PGUN.JK   # saham tertentu
+
+# Export semua trade ke CSV (buka di Excel)
+python main.py --mode export
+python main.py --mode export --output ./reports/my_trades.csv
+
+
+# ─── DATABASE ────────────────────────────────────────────────
+
+# Semua data tersimpan di: ./data/ara_hunter.db
+# Untuk inspect manual, download DB Browser for SQLite (gratis):
+# → https://sqlitebrowser.org/
+
+# Tabel-tabel di database:
+# - trades          → semua transaksi BUY/SELL
+# - positions       → posisi open saat ini
+# - daily_snapshots → equity curve harian
+# - config          → state portfolio (cash, dll)
+
+# Query manual (opsional):
+# sqlite3 ./data/ara_hunter.db
+# > SELECT ticker, COUNT(*), AVG(pnl_pct) FROM trades WHERE action='SELL' GROUP BY ticker;
+# > SELECT * FROM daily_snapshots ORDER BY snap_date DESC LIMIT 30;
+# > SELECT * FROM positions;
+
+
+# ─── CLAWHUB SYSTEM PROMPT ───────────────────────────────────
+
+# Paste ini ke kolom "System Prompt" di Clawhub:
+# (ada di file: agent/clawhub_config.py → variabel SYSTEM_PROMPT)
+
+# Ringkasan:
+# - Agent menerima JSON kandidat saham (max 5)
+# - Agent output JSON dengan BUY/WATCH/SKIP
+# - Max token output: 500
+# - 1 LLM call per hari saja
+
+
+# ─── PARAMETER KRITIS ────────────────────────────────────────
+
+# DI CONFIG.YAML:
+#
+# use_llm_for: disabled      → 0 LLM calls (pure algorithmic)
+# use_llm_for: scoring_only  → 1 LLM call/hari (~1.500 token)
+# use_llm_for: full_analysis → JANGAN (boros, 1 call per saham)
+#
+# max_tickers_per_run: 50    → jangan lebih dari 60
+# batch_size: 10             → 10 saham per batch
+# batch_delay_seconds: 5     → jeda 5 detik antar batch
+# cache_duration_hours: 12   → data di-cache 12 jam
+#
+# min_vol_ratio: 2.0         → filter utama (73% ARA vol >2x)
+# min_ret_5d: 3.0            → momentum minimum
+# max_hold_days: 3           → auto-sell setelah 3 hari
+
+
+# ─── TROUBLESHOOTING ─────────────────────────────────────────
+
+# Error: No module named 'yfinance'
+# → pip install yfinance
+
+# Error: No data fetched
+# → Cek koneksi internet
+# → Cek ticker format (harus pakai .JK, misal: BBRI.JK)
+# → yfinance kadang down, tunggu 5 menit dan coba lagi
+
+# Error: Database locked
+# → Pastikan tidak ada 2 instance main.py jalan bersamaan
+
+# Tidak ada saham yang passed filter
+# → Normal kalau pasar sedang sideways
+# → Coba longgarkan parameter: min_vol_ratio: 1.5, min_ret_5d: 1.0
+
+# LLM tidak terpanggil
+# → Set use_llm_for: scoring_only
+# → Pastikan ANTHROPIC_API_KEY ada di environment variable
+
+
+# ─── PENTING: DISCLAIMER ─────────────────────────────────────
+
+# Ini adalah PAPER TRADING / SIMULASI.
+# Tidak ada uang nyata yang bergerak.
+# Hasil simulasi tidak menjamin hasil trading nyata.
+# Selalu DYOR sebelum trading dengan uang asli.

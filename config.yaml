@@ -1,0 +1,102 @@
+# ============================================================
+# ARA HUNTER — KONFIGURASI UTAMA
+# Edit bagian ini sesuai setup kamu, lalu jalankan main.py
+# ============================================================
+
+portfolio:
+  initial_capital: 100_000_000        # Modal awal simulasi (Rupiah)
+  max_position_per_stock: 0.10        # Maks 10% modal per saham
+  max_open_positions: 5               # Maks berapa saham dipegang bersamaan
+  currency: IDR
+
+# ---- DATA SOURCE ----
+# Pilih salah satu: "yfinance" | "stockbit" | "csv_local"
+data_source: yfinance
+
+# Jika pakai CSV lokal (file kamu sendiri):
+local_data_path: "./data/"            # Folder berisi file OHLCV per ticker
+
+# ---- UNIVERSE SAHAM ----
+# Bisa isi manual, atau gunakan file txt (satu ticker per baris)
+watchlist_mode: file                  # "manual" | "file"
+watchlist_file: "./data/watchlist.txt"
+watchlist_manual:                     # Dipakai jika watchlist_mode: manual
+  - PGUN.JK
+  - AKSI.JK
+  - CITY.JK
+  - APEX.JK
+  - JARR.JK
+  - FILM.JK
+  - NICL.JK
+  - INET.JK
+  - BBYB.JK
+  - WIRG.JK
+
+# ---- PARAMETER SCREENING ARA HUNTER ----
+screening:
+  # Filter 1: Harga
+  min_price: 50                       # Harga minimum (Rupiah)
+  max_price: 2000                     # Harga maksimum (Rupiah) — fokus saham murah
+
+  # Filter 2: Volume
+  min_vol_ratio: 2.0                  # Min volume spike vs 20d avg (73% ARA >2x)
+  min_abs_volume: 1_000_000           # Min volume absolut (lembar) agar likuid
+
+  # Filter 3: Momentum (data historis sebelum hari ini)
+  min_ret_5d: 3.0                     # Return 5 hari min +3% (pola: median +5.1%)
+  min_ret_20d: 5.0                    # Return 20 hari min +5% (pola: median +11.2%)
+
+  # Filter 4: Moving Average
+  min_pct_above_ma20: 5.0             # Harga min X% di atas MA20
+
+  # Filter 5: Streak — aktifkan untuk cari ARA beruntun
+  allow_streak_mode: true             # Jika true, saham yang ARA kemarin diprioritaskan
+  streak_bonus_score: 30              # Tambahan skor jika saham sudah ARA kemarin
+
+  # Threshold ARA
+  ara_threshold: 14.0                 # Definisi ARA = naik >= 14% dalam 1 hari
+
+# ---- SCORING SYSTEM ----
+# Agent menghitung skor 0-100 untuk setiap saham, lalu ranking
+scoring:
+  weight_vol_ratio: 35                # Bobot volume spike (paling prediktif)
+  weight_momentum_5d: 25             # Bobot momentum 5 hari
+  weight_momentum_20d: 20            # Bobot momentum 20 hari
+  weight_ma_distance: 20             # Bobot jarak dari MA20
+
+# ---- PAPER TRADING ----
+paper_trading:
+  entry_timing: open_next_day        # "open_next_day" | "close_same_day"
+  exit_strategy: next_open           # "next_open" | "hold_streak" | "trailing_stop"
+  trailing_stop_pct: 7.0             # Jika exit_strategy: trailing_stop (%)
+  max_hold_days: 3                   # Maks hari hold jika tidak streak
+  slippage_pct: 0.5                  # Simulasi slippage (%)
+  commission_pct: 0.2                # Komisi broker simulasi (%)
+
+# ---- AGENT SCHEDULING & RATE LIMIT ----
+agent:
+  # Jadwal eksekusi — format cron atau keyword
+  schedule: "08:00"                  # Jam run setiap hari kerja (WIB, sebelum market buka 09:00)
+  timezone: "Asia/Jakarta"
+  run_on_weekends: false
+
+  # Efisiensi API — KUNCI untuk tidak overload
+  batch_size: 10                     # Proses X saham per batch sebelum delay
+  batch_delay_seconds: 5             # Jeda antar batch (detik)
+  max_tickers_per_run: 50            # Batas max ticker yang di-fetch per hari
+  cache_duration_hours: 12           # Cache data yfinance (hindari re-fetch)
+  
+  # Clawhub / LLM calls — MINIMASI penggunaan
+  use_llm_for: scoring_only          # "scoring_only" | "full_analysis" | "disabled"
+  # "scoring_only" = LLM hanya dipanggil 1x untuk final ranking, bukan per saham
+  # "full_analysis" = LLM dipanggil untuk narasi per saham (boros token)
+  # "disabled" = pure rule-based, 0 LLM calls
+  llm_max_tokens: 500                # Batas token per LLM call
+  llm_model: "claude-sonnet-4-20250514"
+
+# ---- NOTIFIKASI & LAPORAN ----
+output:
+  log_level: INFO                    # DEBUG | INFO | WARNING
+  db_path: "./data/ara_hunter.db"    # SQLite — semua data di sini
+  daily_report: true
+  report_path: "./reports/"          # Laporan TXT harian

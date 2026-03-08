@@ -1,0 +1,67 @@
+# ARA Hunter Watchlist
+# Berisi saham-saham yang secara historis paling sering ARA di BEI
+# Format: satu ticker per baris (dengan suffix .JK untuk Yahoo Finance)
+# Update watchlist ini secara berkala sesuai kondisi market
+
+# ── TOP ARA HUNTERS (dari analisis 5 tahun) ──────────────────
+PGUN.JK
+AKSI.JK
+CITY.JK
+JARR.JK
+APEX.JK
+FILM.JK
+NICL.JK
+INET.JK
+BBYB.JK
+WIRG.JK
+BUVA.JK
+HUMI.JK
+MINA.JK
+BAJA.JK
+PANI.JK
+
+# ── SAHAM YANG PERLU DIPANTAU (sering bergerak) ───────────────
+DOOH.JK
+GTSI.JK
+KETR.JK
+CNMA.JK
+SGER.JK
+ARCI.JK
+RATU.JK
+CBDK.JK
+TRON.JK
+ELIT.JK
+AKSI.JK
+CUAN.JK
+NCKL.JK
+DATA.JK
+GOTO.JK
+
+# ── SAHAM MEDIUM CAP YANG KADANG ARA ──────────────────────────
+MEDC.JK
+TPIA.JK
+RAJA.JK
+DOID.JK
+HRTA.JK
+IMJS.JK
+KRAS.JK
+APEX.JK
+DKFT.JK
+MAIN.JK
+BTPS.JK
+ERAA.JK
+IMAS.JK
+HRUM.JK
+PTRO.JK
+
+# ── BLUE CHIP (jarang ARA tapi perlu benchmark) ───────────────
+BBRI.JK
+BBNI.JK
+CPIN.JK
+INKP.JK
+JPFA.JK
+SSMS.JK
+TOWR.JK
+TKIM.JK
+MAPA.JK
+ACES.JK
